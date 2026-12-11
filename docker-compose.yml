@@ -1,0 +1,22 @@
+services:
+  api:
+    build: .
+    environment:
+      WIREMIT_DB: "${WIREMIT_DB:-/data/wiremit.db}"
+      WIREMIT_HOST: "0.0.0.0"
+      WIREMIT_PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - wiremit_data:/data
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f "$$WIREMIT_DB" ]; then
+          python init_db.py || exit 1
+        fi
+        exec python offline_api.py
+
+volumes:
+  wiremit_data:
